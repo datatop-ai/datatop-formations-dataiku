@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=5"><title>Données — Datatop × Dataiku</title><link rel="icon" href="assets/logo-datatop.jpeg"><link rel="stylesheet" href="assets/style.css"></head><body><nav class="topnav"><img src="assets/logo-datatop.jpeg"><span class="brand">Datatop × Dataiku</span><a href="index.html" class="nl">🏠 Accueil</a><a href="regles.html" class="nl">📋 Règles</a><a href="donnees.html" class="nl on">📊 Données</a><a href="guide.html" class="nl">🔧 Guide</a><a href="glossaire.html" class="nl">📖 Glossaire</a><a href="predict.html" class="nl">🤖 Prédiction</a></nav><div class="hero"><h1>📊 Contexte & Données</h1><p>Le problème métier et les 15 variables</p></div><div class="ct">
+<div class="sh" style="border-color:#E53935"><div class="nm" style="background:#E53935">🏦</div><h2>Contexte Métier</h2></div>
+<div class="cd" style="border-color:#E53935"><h3 style="color:#E53935">Le Problème</h3><p><strong>2 à 5% des crédits</strong> ne sont jamais remboursés. Pour une banque moyenne = centaines de millions d'euros de pertes. Le ML permet d'automatiser l'évaluation du risque.</p></div>
+<div class="cd"><h3>Notre Mission</h3><p style="background:#EEF2FF;padding:10px 14px;border-radius:8px;margin-top:6px;font-weight:600;color:#1A0DAB;text-align:center;font-size:13px">Ce client va-t-il rembourser son crédit ?</p><p style="margin-top:6px">Classification binaire : TARGET = 0 (OK) ou 1 (défaut).</p></div>
+<div class="cd" style="border-color:#FF9100"><h3 style="color:#E65100">Objectif : API REST en <100ms</h3><p>Recevoir les infos → Probabilité de défaut → APPROUVÉ/REFUSÉ → Facteurs de risque.</p></div>
+<div class="sh"><div class="nm">📁</div><h2>Le Dataset</h2></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin-bottom:18px">
+<div class="cd" style="text-align:center;border:none;padding:14px"><div style="font-size:22px;font-weight:800;color:#1A0DAB">10 000</div><div style="font-size:9px;color:#64748B">Clients</div></div>
+<div class="cd" style="text-align:center;border:none;padding:14px"><div style="font-size:22px;font-weight:800;color:#00C853">15</div><div style="font-size:9px;color:#64748B">Variables</div></div>
+<div class="cd" style="text-align:center;border:none;padding:14px"><div style="font-size:22px;font-weight:800;color:#7B1FA2">7</div><div style="font-size:9px;color:#64748B">Quanti</div></div>
+<div class="cd" style="text-align:center;border:none;padding:14px"><div style="font-size:22px;font-weight:800;color:#FF9100">5</div><div style="font-size:9px;color:#64748B">Catég.</div></div>
+<div class="cd" style="text-align:center;border:none;padding:14px"><div style="font-size:22px;font-weight:800;color:#E53935">2</div><div style="font-size:9px;color:#64748B">Dates</div></div></div>
+<div class="cd" style="border-color:#FF9100"><h3 style="color:#E65100">⚠️ Données volontairement sales</h3><p>Manquants, formats incohérents, outliers, labels non standardisés. L'objectif : apprendre à les corriger.</p></div>
+<div class="sh"><div class="nm">🔢</div><h2>Quantitatives</h2><span class="bg" style="background:#1A0DAB">7</span></div>
+<div class="dt"><table><tr><th>Variable</th><th>Description</th><th>Plage</th><th>Problèmes</th></tr>
+<tr><td><b>AGE</b></td><td>Âge déclaré</td><td>18–80</td><td>3.3% manquants + outliers (-3, 150)</td></tr>
+<tr><td><b>REVENU_ANNUEL</b></td><td>Revenu brut €</td><td>12k–200k</td><td>5.5% manq. + 6 formats</td></tr>
+<tr><td><b>MONTANT_CREDIT</b></td><td>Crédit demandé €</td><td>500–150k</td><td>Formats + négatifs</td></tr>
+<tr><td><b>DUREE_EMPLOI</b></td><td>Années en emploi</td><td>0–40</td><td>4% manq. + négatifs</td></tr>
+<tr><td><b>TAUX_ENDETTEMENT</b></td><td>Charges/Revenu</td><td>0.05–0.80</td><td>3 formats : 0.32 / 0,40 / 34%</td></tr>
+<tr><td><b>NB_CREDITS</b></td><td>Crédits en cours</td><td>0–8</td><td>2.5% manquants</td></tr>
+<tr><td><b>SCORE_INTERNE</b></td><td>Score crédit</td><td>100–900</td><td>3.5% manquants</td></tr></table></div>
+<div class="sh" style="border-color:#00897B"><div class="nm" style="background:#00897B">🔤</div><h2>Catégorielles</h2><span class="bg" style="background:#00897B">5</span></div>
+<div class="dt"><table><tr><th>Variable</th><th>Attendu</th><th>Problème</th></tr>
+<tr><td><b>SEXE</b></td><td>M, F</td><td>7 variantes</td></tr>
+<tr><td><b>STATUT_MARITAL</b></td><td>4 valeurs</td><td>9 variantes</td></tr>
+<tr><td><b>NIVEAU_EDUCATION</b></td><td>5 niveaux</td><td>17 variantes</td></tr>
+<tr><td><b>TYPE_LOGEMENT</b></td><td>4 valeurs</td><td>9 variantes</td></tr>
+<tr><td><b>CATEGORIE_EMPLOI</b></td><td>6 valeurs</td><td>14 variantes</td></tr></table></div>
+<div class="sh" style="border-color:#E65100"><div class="nm" style="background:#E65100">📅</div><h2>Dates</h2></div>
+<div class="cd" style="border-color:#E65100"><h3 style="color:#E65100">4 formats mélangés</h3><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px"><span class="chip" style="background:#E8F5E9;color:#1B5E20">2024-02-18</span><span class="chip" style="background:#FFF3E0;color:#E65100">26-03-2023</span><span class="chip" style="background:#FFEBEE;color:#C62828">09/22/2024</span><span class="chip" style="background:#FFEBEE;color:#C62828">25 Jun 2023</span></div></div>
+<div style="background:linear-gradient(135deg,#0D0570,#1A0DAB);border-radius:14px;padding:22px;color:#fff;margin-top:22px">
+<h2 style="color:#4FC3F7;font-size:16px;margin-bottom:8px">🎯 TARGET</h2>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div style="background:rgba(255,255,255,.1);border-radius:10px;padding:14px;text-align:center"><div style="font-size:28px;font-weight:800;color:#69F0AE">0</div><div style="font-size:10px;color:rgba(255,255,255,.5)">Pas de défaut</div><div style="font-size:12px;font-weight:600;color:#4FC3F7">7820 (78.2%)</div></div>
+<div style="background:rgba(255,255,255,.1);border-radius:10px;padding:14px;text-align:center"><div style="font-size:28px;font-weight:800;color:#FF5252">1</div><div style="font-size:10px;color:rgba(255,255,255,.5)">Défaut</div><div style="font-size:12px;font-weight:600;color:#4FC3F7">2180 (21.8%)</div></div></div></div>
+<div style="text-align:center;margin-top:20px"><a href="assets/credit_risk_raw_10000.csv" download class="dl">⬇ Télécharger le CSV</a></div></div><footer class="ft"><p><strong>Datatop</strong> — Powered by Data<br>Formation Gratuite Dataiku DSS</p><div class="fls"><a href="https://www.linkedin.com/company/datatop" class="fl fl-l">in LinkedIn</a><a href="https://www.datatop.fr" class="fl fl-w">🌐 datatop.fr</a></div></footer><button id="cb" onclick="toggleChat()">💬<div class="pu"></div></button>
+<div id="cp"><div class="chd"><img src="assets/logo-datatop.jpeg"><div><h4>Assistant Datatop</h4><p class="cs">Posez vos questions</p></div><button class="cx" onclick="toggleChat()">✕</button></div>
+<div class="cms" id="cms"><div class="cmsg bt">Bonjour ! 👋 Je suis l'assistant Datatop. Posez-moi une question sur la formation, les données ou Dataiku !</div></div>
+<div class="csg"><span onclick="askS('Planning ?')">📅 Planning</span><span onclick="askS('Dataset ?')">📊 Dataset</span><span onclick="askS('Ratio credit ?')">⭐ Feature</span><span onclick="askS('Modèle ML ?')">🧠 ML</span></div>
+<div class="cin"><input id="ci" placeholder="Votre question..."><button onclick="sendM()">➤</button></div></div><script src="assets/app.js"></script></body></html>

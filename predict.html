@@ -1,0 +1,337 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=5"><title>Prédiction Crédit — Datatop × Dataiku</title><link rel="icon" href="assets/logo-datatop.jpeg"><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/predict.css"></head><body>
+<nav class="topnav"><img src="assets/logo-datatop.jpeg"><span class="brand">Datatop × Dataiku</span><a href="index.html" class="nl">🏠 Accueil</a><a href="regles.html" class="nl">📋 Règles</a><a href="donnees.html" class="nl">📊 Données</a><a href="guide.html" class="nl">🔧 Guide</a><a href="glossaire.html" class="nl">📖 Glossaire</a><a href="predict.html" class="nl on">🤖 Prédiction</a></nav>
+
+<div class="hero" style="padding:clamp(25px,4vw,40px) clamp(14px,3vw,24px) clamp(20px,3vw,35px)">
+<div style="display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:16px;position:relative;z-index:1"><img src="assets/logo-dataiku.png" style="width:clamp(40px,8vw,56px);height:clamp(40px,8vw,56px);border-radius:50%;box-shadow:0 8px 25px rgba(0,0,0,.3)"><span style="color:#4FC3F7;font-size:clamp(18px,3vw,24px);font-weight:200;padding:0 clamp(8px,1.5vw,14px);opacity:.6">×</span><img src="assets/logo-datatop.jpeg" style="width:clamp(50px,10vw,75px);border-radius:12px;box-shadow:0 8px 25px rgba(0,0,0,.3)"></div>
+<h1>Scoring <span style="color:#4FC3F7">Crédit en Temps Réel</span></h1>
+<p style="color:rgba(255,255,255,.55);font-size:clamp(10px,2vw,13px);max-width:500px;margin:6px auto 0;line-height:1.5">Modèle XGBoost déployé via Dataiku DSS — API en production</p>
+</div>
+
+<div class="ct">
+<!-- Intro -->
+<div class="pred-intro">
+  <div class="pred-intro-icon">🏦</div>
+  <div>
+    <h3>Simulateur de Risque de Crédit</h3>
+    <p>Renseignez les informations du client ci-dessous. Le modèle retourne la probabilité de défaut et les 3 facteurs les plus influents (SHAP).</p>
+  </div>
+</div>
+
+<form id="predict-form" autocomplete="off">
+  <!-- Identité -->
+  <div class="form-section">
+    <div class="form-section-head"><span class="form-section-num">1</span><h3>Identité du Client</h3></div>
+    <div class="form-grid">
+      <div class="fg">
+        <label for="age">Âge</label>
+        <input type="number" id="age" min="18" max="85" value="44" required>
+      </div>
+      <div class="fg">
+        <label for="sexe">Sexe</label>
+        <select id="sexe"><option value="F">Femme</option><option value="M">Homme</option></select>
+      </div>
+      <div class="fg">
+        <label for="statut_marital">Statut Marital</label>
+        <select id="statut_marital"><option value="marie">Marié(e)</option><option value="celibataire">Célibataire</option><option value="divorce">Divorcé(e)</option><option value="veuf">Veuf/Veuve</option></select>
+      </div>
+      <div class="fg">
+        <label for="niveau_education">Niveau d'Éducation</label>
+        <select id="niveau_education"><option value="LYCEE">Lycée</option><option value="LICENCE">Licence</option><option value="MASTER">Master</option><option value="DOCTORAT">Doctorat</option><option value="SANS_DIPLOME">Sans diplôme</option></select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Situation -->
+  <div class="form-section">
+    <div class="form-section-head"><span class="form-section-num">2</span><h3>Situation Professionnelle & Logement</h3></div>
+    <div class="form-grid">
+      <div class="fg">
+        <label for="categorie_emploi">Catégorie d'Emploi</label>
+        <select id="categorie_emploi"><option value="Retraite">Retraité(e)</option><option value="CDI">CDI</option><option value="CDD">CDD</option><option value="Independant">Indépendant</option><option value="Fonctionnaire">Fonctionnaire</option><option value="Sans_emploi">Sans emploi</option></select>
+      </div>
+      <div class="fg">
+        <label for="duree_emploi">Durée d'Emploi <span class="unit">(années)</span></label>
+        <input type="number" id="duree_emploi" min="0" max="50" step="0.1" value="15.6" required>
+      </div>
+      <div class="fg">
+        <label for="type_logement">Type de Logement</label>
+        <select id="type_logement"><option value="Proprietaire">Propriétaire</option><option value="Locataire">Locataire</option><option value="Heberge">Hébergé(e)</option></select>
+      </div>
+      <div class="fg">
+        <label for="revenu_annuel">Revenu Annuel <span class="unit">(€)</span></label>
+        <input type="number" id="revenu_annuel" min="0" step="0.01" value="12974.71" required>
+      </div>
+    </div>
+  </div>
+
+  <!-- Crédit -->
+  <div class="form-section">
+    <div class="form-section-head"><span class="form-section-num">3</span><h3>Informations Crédit</h3></div>
+    <div class="form-grid">
+      <div class="fg">
+        <label for="montant_credit">Montant du Crédit <span class="unit">(€)</span></label>
+        <input type="number" id="montant_credit" min="0" step="0.01" value="4118.97" required>
+      </div>
+      <div class="fg">
+        <label for="taux_endettement">Taux d'Endettement <span class="unit">(0 à 1)</span></label>
+        <input type="number" id="taux_endettement" min="0" max="1" step="0.01" value="0.25" required>
+      </div>
+      <div class="fg">
+        <label for="nb_credits">Nb Crédits en Cours</label>
+        <input type="number" id="nb_credits" min="0" max="20" value="1" required>
+      </div>
+      <div class="fg">
+        <label for="score_interne">Score Interne <span class="unit">(300–850)</span></label>
+        <input type="number" id="score_interne" min="300" max="850" value="570" required>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="form-actions">
+    <button type="button" class="btn-reset" onclick="resetForm()">↺ Réinitialiser</button>
+    <button type="submit" class="btn-predict" id="btn-predict">
+      <span class="btn-text">🤖 Lancer la Prédiction</span>
+      <span class="btn-loading" style="display:none"><span class="spinner"></span> Analyse en cours…</span>
+    </button>
+  </div>
+</form>
+
+<!-- Résultat -->
+<div id="result-panel" style="display:none">
+  <div class="result-card" id="result-card">
+    <div class="result-header">
+      <div class="result-icon" id="result-icon">—</div>
+      <div>
+        <h2 id="result-title">—</h2>
+        <p id="result-subtitle">—</p>
+      </div>
+    </div>
+
+    <div class="result-proba-grid">
+      <div class="proba-box good">
+        <span class="proba-label">✅ Bon payeur</span>
+        <span class="proba-value" id="proba-ok">—</span>
+        <div class="proba-bar"><div class="proba-fill" id="bar-ok" style="width:0"></div></div>
+      </div>
+      <div class="proba-box bad">
+        <span class="proba-label">⚠️ Risque de défaut</span>
+        <span class="proba-value" id="proba-ko">—</span>
+        <div class="proba-bar"><div class="proba-fill" id="bar-ko" style="width:0"></div></div>
+      </div>
+    </div>
+
+    <!-- SHAP -->
+    <div class="shap-section" id="shap-section" style="display:none">
+      <h3>🔍 Top 3 Facteurs Explicatifs <span class="shap-badge">SHAPLEY</span></h3>
+      <div id="shap-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- API Info -->
+<div class="api-info">
+  <div class="api-info-head" onclick="this.parentElement.classList.toggle('open')">
+    <span>⚙️ Détails Techniques de l'API</span>
+    <span class="api-chevron">▾</span>
+  </div>
+  <div class="api-info-body">
+    <p><strong>Endpoint :</strong> Dataiku DSS API Node</p>
+    <p><strong>Modèle :</strong> XGBoost — Classification binaire</p>
+    <p><strong>Explainability :</strong> SHAPLEY (3 features, 100 Monte Carlo steps)</p>
+    <p><strong>Target :</strong> 0 = Bon payeur · 1 = Défaut de paiement</p>
+    <div class="code" style="margin-top:10px"><span class="lg">curl</span>curl -X POST --header 'Authorization: Bearer ***' \
+  .../predict \
+  --data '{ "features": {...}, "explanations": {...} }'</div>
+  </div>
+</div>
+</div>
+
+<footer class="ft"><p><strong>Datatop</strong> — Powered by Data<br>Formation Gratuite Dataiku DSS</p><div class="fls"><a href="https://www.linkedin.com/company/datatop" class="fl fl-l">in LinkedIn</a><a href="https://www.datatop.fr" class="fl fl-w">🌐 datatop.fr</a></div></footer>
+
+<script>
+const API_URL = '/.netlify/functions/predict';
+
+const LABELS = {
+  AGE: 'Âge', SEXE: 'Sexe', REVENU_ANNUEL: 'Revenu annuel', MONTANT_CREDIT: 'Montant crédit',
+  DUREE_EMPLOI: 'Durée emploi', TAUX_ENDETTEMENT: 'Taux endettement', NB_CREDITS_ENCOURS: 'Nb crédits en cours',
+  SCORE_INTERNE: 'Score interne', STATUT_MARITAL: 'Statut marital', NIVEAU_EDUCATION: 'Éducation',
+  TYPE_LOGEMENT: 'Logement', CATEGORIE_EMPLOI: 'Catégorie emploi', CLIENT_ID: 'ID Client', TARGET: 'Target'
+};
+
+// Valeurs par défaut (curl de référence)
+const DEFAULTS = {
+  AGE: 44, SEXE: 'F', REVENU_ANNUEL: 12974.71, MONTANT_CREDIT: 4118.97,
+  DUREE_EMPLOI: 15.6, TAUX_ENDETTEMENT: 0.25, NB_CREDITS_ENCOURS: 1,
+  SCORE_INTERNE: 570, STATUT_MARITAL: 'marie', NIVEAU_EDUCATION: 'LYCEE',
+  TYPE_LOGEMENT: 'Proprietaire', CATEGORIE_EMPLOI: 'Retraite'
+};
+
+// Validation : retourne la valeur si valide, sinon le défaut
+function safeNum(id, key, min, max) {
+  const v = +document.getElementById(id).value;
+  return (!isNaN(v) && v >= min && v <= max) ? v : DEFAULTS[key];
+}
+function safeSelect(id, key, validValues) {
+  const v = document.getElementById(id).value;
+  return validValues.includes(v) ? v : DEFAULTS[key];
+}
+
+document.getElementById('predict-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const btn = document.getElementById('btn-predict');
+  btn.querySelector('.btn-text').style.display = 'none';
+  btn.querySelector('.btn-loading').style.display = 'inline-flex';
+  btn.disabled = true;
+
+  const body = {
+    features: {
+      CLIENT_ID: 'CLT_' + String(Math.floor(Math.random() * 99999)).padStart(5, '0'),
+      AGE: safeNum('age', 'AGE', 18, 85),
+      SEXE: safeSelect('sexe', 'SEXE', ['F', 'M']),
+      REVENU_ANNUEL: safeNum('revenu_annuel', 'REVENU_ANNUEL', 0, 999999),
+      MONTANT_CREDIT: safeNum('montant_credit', 'MONTANT_CREDIT', 0, 999999),
+      DUREE_EMPLOI: safeNum('duree_emploi', 'DUREE_EMPLOI', 0, 50),
+      TAUX_ENDETTEMENT: safeNum('taux_endettement', 'TAUX_ENDETTEMENT', 0, 1),
+      NB_CREDITS_ENCOURS: safeNum('nb_credits', 'NB_CREDITS_ENCOURS', 0, 20),
+      SCORE_INTERNE: safeNum('score_interne', 'SCORE_INTERNE', 300, 850),
+      STATUT_MARITAL: safeSelect('statut_marital', 'STATUT_MARITAL', ['marie', 'celibataire', 'divorce', 'veuf']),
+      NIVEAU_EDUCATION: safeSelect('niveau_education', 'NIVEAU_EDUCATION', ['LYCEE', 'LICENCE', 'MASTER', 'DOCTORAT', 'SANS_DIPLOME']),
+      TYPE_LOGEMENT: safeSelect('type_logement', 'TYPE_LOGEMENT', ['Proprietaire', 'Locataire', 'Heberge']),
+      CATEGORIE_EMPLOI: safeSelect('categorie_emploi', 'CATEGORIE_EMPLOI', ['Retraite', 'CDI', 'CDD', 'Independant', 'Fonctionnaire', 'Sans_emploi']),
+      TARGET: 0
+    },
+    explanations: { enabled: true, method: 'SHAPLEY', nExplanations: 3, nMonteCarloSteps: 100 }
+  };
+
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    displayResult(data);
+  } catch (err) {
+    showError(err.message);
+  } finally {
+    btn.querySelector('.btn-text').style.display = 'inline';
+    btn.querySelector('.btn-loading').style.display = 'none';
+    btn.disabled = false;
+  }
+});
+
+function displayResult(data) {
+  const panel = document.getElementById('result-panel');
+  panel.style.display = 'block';
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  const result = data.result || data;
+  // Extract prediction and probabilities
+  const pred = result.prediction !== undefined ? result.prediction : (result.result || {}).prediction;
+  const probas = result.probabilities || result.probaPercentile || (result.result || {}).probabilities || {};
+
+  let pOk = 0, pKo = 0;
+  // Handle different response formats
+  if (Array.isArray(probas)) {
+    pOk = (probas[0] || 0) * 100;
+    pKo = (probas[1] || 0) * 100;
+  } else if (typeof probas === 'object') {
+    pOk = (probas['0'] || probas['0.0'] || 0) * 100;
+    pKo = (probas['1'] || probas['1.0'] || 0) * 100;
+  }
+
+  // If no probabilities found, use prediction
+  if (pOk === 0 && pKo === 0) {
+    if (pred == 0 || pred === '0') { pOk = 100; pKo = 0; }
+    else { pOk = 0; pKo = 100; }
+  }
+
+  const isGood = pOk >= pKo;
+  const card = document.getElementById('result-card');
+  card.className = 'result-card ' + (isGood ? 'is-good' : 'is-bad');
+
+  document.getElementById('result-icon').textContent = isGood ? '✅' : '⚠️';
+  document.getElementById('result-title').textContent = isGood ? 'Crédit Favorable' : 'Risque Élevé';
+  document.getElementById('result-subtitle').textContent = isGood
+    ? 'Le profil présente un faible risque de défaut.'
+    : 'Le profil présente un risque significatif de défaut.';
+
+  document.getElementById('proba-ok').textContent = pOk.toFixed(1) + '%';
+  document.getElementById('proba-ko').textContent = pKo.toFixed(1) + '%';
+
+  setTimeout(() => {
+    document.getElementById('bar-ok').style.width = pOk.toFixed(1) + '%';
+    document.getElementById('bar-ko').style.width = pKo.toFixed(1) + '%';
+  }, 100);
+
+  // SHAP explanations
+  const explanations = result.explanations || (result.result || {}).explanations;
+  const shapSection = document.getElementById('shap-section');
+  const shapList = document.getElementById('shap-list');
+  shapList.innerHTML = '';
+
+  if (explanations) {
+    shapSection.style.display = 'block';
+    // Handle different explanation formats
+    let shapItems = [];
+    if (Array.isArray(explanations)) {
+      shapItems = explanations;
+    } else if (explanations.perFeature) {
+      shapItems = Object.entries(explanations.perFeature).map(([k, v]) => ({
+        feature: k, value: v.value || '', shapValue: v.shapValue || v.weight || 0
+      })).sort((a, b) => Math.abs(b.shapValue) - Math.abs(a.shapValue)).slice(0, 3);
+    } else if (typeof explanations === 'object') {
+      // Try to parse as flat object
+      shapItems = Object.entries(explanations).filter(([k]) => k !== 'method').map(([k, v]) => ({
+        feature: k, shapValue: typeof v === 'number' ? v : (v.shapValue || 0), value: typeof v === 'object' ? v.value : ''
+      })).sort((a, b) => Math.abs(b.shapValue) - Math.abs(a.shapValue)).slice(0, 3);
+    }
+
+    shapItems.forEach((item, i) => {
+      const feature = item.feature || item.name || item.column || ('Feature ' + (i + 1));
+      const shapVal = item.shapValue || item.weight || item.importance || 0;
+      const featureVal = item.value !== undefined ? item.value : '';
+      const isPositive = shapVal > 0;
+      const label = LABELS[feature] || feature;
+
+      const el = document.createElement('div');
+      el.className = 'shap-item ' + (isPositive ? 'shap-bad' : 'shap-good');
+      el.style.animationDelay = (i * 0.1) + 's';
+      el.innerHTML =
+        '<div class="shap-rank">#' + (i + 1) + '</div>' +
+        '<div class="shap-content">' +
+          '<div class="shap-feature">' + label + (featureVal !== '' ? ' <span class="shap-val">= ' + featureVal + '</span>' : '') + '</div>' +
+          '<div class="shap-bar-wrap"><div class="shap-bar-fill" style="width:' + Math.min(Math.abs(shapVal) * 300, 100) + '%"></div></div>' +
+        '</div>' +
+        '<div class="shap-impact">' + (isPositive ? '↑ Risque' : '↓ Risque') + '</div>';
+      shapList.appendChild(el);
+    });
+  } else {
+    shapSection.style.display = 'none';
+  }
+}
+
+function showError(msg) {
+  const panel = document.getElementById('result-panel');
+  panel.style.display = 'block';
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const card = document.getElementById('result-card');
+  card.className = 'result-card is-bad';
+  document.getElementById('result-icon').textContent = '❌';
+  document.getElementById('result-title').textContent = 'Erreur API';
+  document.getElementById('result-subtitle').textContent = msg + ' — Vérifiez la connexion ou l\'endpoint.';
+  document.getElementById('proba-ok').textContent = '—';
+  document.getElementById('proba-ko').textContent = '—';
+  document.getElementById('bar-ok').style.width = '0';
+  document.getElementById('bar-ko').style.width = '0';
+  document.getElementById('shap-section').style.display = 'none';
+}
+
+function resetForm() {
+  document.getElementById('predict-form').reset();
+  document.getElementById('result-panel').style.display = 'none';
+}
+</script>
+</body></html>
